@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini Amazon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f2f2f2;
+}
+
+header{
+    background:#232f3e;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+button{
+    padding:8px;
+    cursor:pointer;
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:10px;
+    border-radius:5px;
+    text-align:center;
+    box-shadow:0 0 5px gray;
+}
+
+.card img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+}
+
+.popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.popup-content{
+    background:white;
+    padding:20px;
+    width:300px;
+    border-radius:5px;
+}
+
+.cart-page{
+    display:none;
+    padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Mini Amazon</h2>
+    <button onclick="showCart()">Cart 🛒 (<span id="cart-count">0</span>)</button>
+</header>
+
+
+<div class="products" id="product-list"></div>
+
+
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <h3 id="popup-name"></h3>
+        <p id="popup-price"></p>
+        <button onclick="addToCart()">Add to Cart</button>
+        <button onclick="closePopup()">Close</button>
+    </div>
+</div>
+
+
+<div class="cart-page" id="cart-page">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <h3 id="total"></h3>
+    <button onclick="backHome()">Back</button>
+</div>
+
+<script>
+let products = [
+    {id:1,name:"Bag",price:1200,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/1000180325.jpg"},
+    {id:2,name:"Watch for women",price:1399,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/1000179434.jpg"},
+    {id:3,name:"Headphones",price:2000,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/1000180332.jpg"},
+    {id:4,name:"Shoes for men",price:2999,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/1000180333.jpg"},
+    {id:5,name:"Shoes for women",price:999,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/1000180329.jpg"},
+    {id:6,name:"Watch for men",price:8999,image:"https://uploads.onecompiler.io/44cem9fsu/44dkwxw34/1000180334.jpg"},
+    {id:7,name:"HP Victus Laptop",price:64999,image:"https://uploads.onecompiler.io/44cem9fsu/44dkvgg94/1000180335.jpg"},
+    {id:8,name:"HP pavillon Laptop",price:74999,image:"https://uploads.onecompiler.io/44cem9fsu/44dptjysy/e327c48c-9cba-418c-8e26-3fb4fd8872f1-1_all_15544.jpg"},
+];
+
+let selectedProduct = null;
+
+
+let productList = document.getElementById("product-list");
+products.forEach(p=>{
+    productList.innerHTML += `
+    <div class="card">
+        <img src="${p.image}">
+        <h4>${p.name}</h4>
+        <p>₹${p.price}</p>
+        <button onclick="showPopup(${p.id})">View</button>
+    </div>`;
+});
+
+
+function showPopup(id){
+    selectedProduct = products.find(p=>p.id==id);
+    document.getElementById("popup-name").innerText = selectedProduct.name;
+    document.getElementById("popup-price").innerText = "Price: ₹"+selectedProduct.price;
+    document.getElementById("popup").style.display="flex";
+}
+
+
+function closePopup(){
+    document.getElementById("popup").style.display="none";
+}
+
+
+function addToCart(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.push(selectedProduct);
+    localStorage.setItem("cart",JSON.stringify(cart));
+    updateCartCount();
+    closePopup();
+}
+
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerText = cart.length;
+}
+updateCartCount();
+
+
+function showCart(){
+    document.querySelector(".products").style.display="none";
+    document.getElementById("cart-page").style.display="block";
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let cartItems = document.getElementById("cart-items");
+    cartItems.innerHTML="";
+    let total=0;
+
+    cart.forEach(item=>{
+        cartItems.innerHTML += `<p>${item.name} - ₹${item.price}</p>`;
+        total += item.price;
+    });
+
+    document.getElementById("total").innerText="Total: ₹"+total;
+}
+
+
+function backHome(){
+    document.querySelector(".products").style.display="grid";
+    document.getElementById("cart-page").style.display="none";
+}
+</script>
+
+</body>
+</html>
